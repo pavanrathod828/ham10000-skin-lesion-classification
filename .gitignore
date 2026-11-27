@@ -1,0 +1,44 @@
+# Dataset (HAM10000, CC BY-NC 4.0): downloaded by the notebook through kagglehub
+data/
+dataset/
+datasets/
+HAM10000*/
+ham10000*/
+HAM10000_metadata*
+hmnist_*.csv
+*.jpg
+*.jpeg
+*.zip
+
+# Image caches (ham10000_*px_uint8.npz) and ResNet50 feature caches (resnet50_*.npz)
+*.npz
+*.npy
+cache/
+.cache/
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.h5
+*.keras
+*.onnx
+*.joblib
+*.pkl
+
+# Local drafts and the editable source of the report (FinalProject.pdf is tracked)
+backup/
+FinalProject.docx
+
+# OS, Python and Jupyter
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Git cannot ignore files by size. Nothing over 50 MB belongs in this repo, so
+# check before adding new files: find . -size +50M -not -path './.git/*'

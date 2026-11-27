@@ -1,0 +1,8 @@
+Model,Default macro-F1,Improved macro-F1,Change in macro-F1,Default balanced acc.,Improved balanced acc.,Default mel recall,Improved mel recall,Default accuracy,Improved accuracy,Improved settings,Grid search time (s)
+SimpleCNN,0.4823,0.4638,-0.0186,0.4326,0.5635,0.3396,0.6981,0.7582,0.5982,"weighted loss + augmentation, best epoch 11/15",
+Logistic Regression,0.4970,0.4560,-0.0410,0.4640,0.5828,0.3522,0.4717,0.7617,0.6478,"alpha=10.0, l1_ratio=1.0",36.2398
+SVM (RBF),0.4477,0.5286,0.0809,0.3894,0.4837,0.3019,0.4277,0.7659,0.7617,C=10,6.5204
+Decision Tree,0.2716,0.2638,-0.0079,0.2750,0.2750,0.2201,0.2390,0.6045,0.5653,"criterion=gini, max_depth=20, min_samples_leaf=1",2.3117
+Gaussian NB,0.4044,0.4044,0.0000,0.3862,0.3862,0.3019,0.3019,0.6590,0.6590,"priors=None, var_smoothing=1e-09, pca_n_components=64",1.6007
+Random Forest,0.1614,0.4193,0.2579,0.1673,0.4262,0.0314,0.3711,0.6806,0.6667,"max_depth=None, min_samples_leaf=20, n_estimators=200",23.6248
+LDA,0.5211,0.4907,-0.0304,0.5117,0.4557,0.3145,0.2453,0.7540,0.7470,"solver=lsqr, shrinkage=auto (no grid)",0.0000

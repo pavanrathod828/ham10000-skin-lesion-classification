@@ -1,0 +1,10 @@
+Quantity,Value
+Images,10015
+Unique lesion_id,7470
+Lesions with >1 image,1956
+Images belonging to multi-image lesions,4501
+Max images per lesion,6
+Missing age,57
+Age = 0 (outlier),39
+Sex = unknown,57
+Localization = unknown,234
