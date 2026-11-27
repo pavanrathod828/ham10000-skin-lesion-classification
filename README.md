@@ -6,7 +6,7 @@
   <img src="docs/readme/hero-light.webp" alt="Skin Lesion Classification on HAM10000. Six classical models vs a CNN, evaluated honestly, split by lesion. Six dermoscopy photos give way to the seven classes: akiec, bcc, bkl, df, mel, nv and vasc." width="100%">
 </picture>
 
-<br><br>
+<br>
 
 <!-- facts:pitch -->
 Six classical classifiers on frozen ResNet50 features against a small CNN, on 10,015 dermoscopic images, with no lesion in two sets.
