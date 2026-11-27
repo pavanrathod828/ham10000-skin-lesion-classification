@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- The Grad-CAM reveal, 1600x900, 6 s loop: figures/gradcam.png, one tile at a time.
+
+     Each tile wipes from the 64x64 input to the figure's own overlay; the two are the same pixels underneath, so
+     nothing shifts. The count on the left goes up when a wipe shows that most of the heat is off the lesion
+     (notebook section 16.2). No catalog part: the wipe is Emil Kowalski's clip-path reveal. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HAM10000 Grad-CAM</title>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1600px; height: 900px; }
+  #count { position: absolute; left: 80px; top: 236px; font-size: 168px; line-height: 1; font-weight: 650; letter-spacing: -.055em; white-space: nowrap; }
+  #count span { display: inline-block; width: 130px; }
+  #say { position: absolute; left: 84px; top: 436px; font-size: 40px; line-height: 1.3; letter-spacing: -.02em; color: var(--muted); white-space: nowrap; }
+  .tile { position: absolute; width: 312px; }
+  .tile p { margin: 0 0 12px; font-size: 30px; line-height: 1.2; letter-spacing: -.015em; color: var(--muted); white-space: nowrap; }
+  .tile p b { font-weight: 600; color: var(--fg); } .tile p b.mel { color: var(--rose); }
+  .pic { position: relative; width: 312px; height: 312px; border-radius: 12px; overflow: hidden; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .pic i { position: absolute; top: 0; bottom: 0; left: -3px; width: 3px; background: #FFFFFF; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="gradcam" data-start="0" data-duration="6" data-width="1600" data-height="900">
+  <div id="count"><span id="n"></span>of 6</div>
+  <div id="say">maps put most of<br>their heat on skin,<br>border or vignette,<br>not on the lesion</div>
+  <div id="edge"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/lesions.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const W = 312, tl = gsap.timeline({ paused: true }), reveals = [], off = LESIONS.filter((l) => !l.onLesion).length;
+  $("count").lastChild.textContent = `of ${LESIONS.length}`;
+  const cls = (c) => `<b class="${c}">${c}</b>`;
+  const tiles = LESIONS.map((l, i) => html("root", `<div class="tile" style="left:${544 + (i % 3) * 336}px;top:${38 + Math.floor(i / 3) * 416}px">
+    <p>${l.true === l.pred ? `${cls(l.true)}, correct` : `${cls(l.true)} read as ${cls(l.pred)}`}</p>
+    <div class="pic"><img src="assets/input-${i}.png" alt=""><img class="cam" src="assets/cam-${i}.png" alt=""><i></i></div></div>`));
+
+  const state = LESIONS.map(() => ({ p: 0 })), say = { v: 0 };
+  const draw = () => {
+    state.forEach(({ p }, i) => {
+      const [, cam, edge] = tiles[i].querySelector(".pic").children;
+      cam.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
+      edge.style.transform = `translateX(${p * (W + 3)}px)`; edge.style.opacity = p > 0.001 && p < 0.999 ? 1 : 0;
+    });
+    $("n").textContent = Math.round(say.v);
+  };
+  tl.eventCallback("onUpdate", draw); draw();
+
+  let seen = 0;
+  LESIONS.forEach((l, i) => {
+    const at = 0.45 + i * 0.5;
+    tl.to(state[i], { p: 1, duration: 0.7, ease: MOVE }, at);
+    if (!l.onLesion) tl.set(say, { v: ++seen }, at + 0.45);
+  });
+  tl.to(state, { p: 0, duration: 0.45, ease: MOVE }, 5.45);                  // all six close together, faster
+  tl.set(say, { v: 0 }, 5.7);
+  tl.set({}, {}, 6);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.gradcam = tl;
+</script>
+</body>
+</html>

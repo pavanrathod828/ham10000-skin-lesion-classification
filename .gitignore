@@ -42,3 +42,11 @@ venv/
 
 # Git cannot ignore files by size. Nothing over 50 MB belongs in this repo, so
 # check before adding new files: find . -size +50M -not -path './.git/*'
+
+# README animations: render-time tools and files (scripts/render_readme_media.sh). No slash after the first two,
+# because they may be links.
+docs/readme/src/hyperframes/node_modules
+docs/readme/src/manim/.venv
+docs/readme/src/hyperframes/*/assets/
+docs/readme/src/hyperframes/*/.hyperframes/
+docs/readme/src/**/media/

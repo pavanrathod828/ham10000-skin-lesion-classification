@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- The three results charts, 1600 px wide, 8 s loops. One composition; the `chart` variable picks which, and `theme`
+     picks dark or light. Every value comes from results/*.csv and the notebook's outputs (facts.py).
+
+       models    macro-F1 of all 15 configurations, sorted, with the majority baseline as a dashed line
+       change    default to improved, per model: macro-F1 and melanoma recall
+       classes   images per class
+
+     Catalog parts: data-chart (HeyGen, Apache-2.0), adapted: its cast and order (grid, then bars with their labels),
+     turned on its side, restyled to the kit and timed as a loop.
+
+     Cast: the bars lead and grow from the axis they are measured on; values ride their ends; the one line that needs
+     reading arrives last. Titles, names and axes are static, so the chart can be read at any moment. -->
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"dark","label":"Dark"},{"value":"light","label":"Light"}]},{"id":"chart","type":"enum","label":"Chart","default":"models","options":[{"value":"models","label":"Models"},{"value":"change","label":"Change"},{"value":"classes","label":"Classes"}]}]'>
+<head>
+<meta charset="utf-8">
+<title>HAM10000 results</title>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1600px; height: 1000px; }
+  h1 { position: absolute; left: 80px; top: 60px; margin: 0; font-weight: 650; font-size: 46px; line-height: 1.15; letter-spacing: -.028em; white-space: nowrap; font-feature-settings: normal; }
+  #key { position: absolute; left: 80px; top: 128px; display: flex; gap: 40px; font-size: 30px; line-height: 1.2; letter-spacing: -.012em; color: var(--muted); white-space: nowrap; }
+  #key i { display: inline-block; width: 20px; height: 20px; border-radius: 4px; margin-right: 14px; vertical-align: -2px; }
+  #key i.dot { border-radius: 50%; }
+  #key i.dash { width: 30px; height: 0; border-radius: 0; border-top: 3px dashed var(--muted); vertical-align: 8px; }
+  svg { position: absolute; inset: 0; font-family: "System UI", sans-serif; }
+  .name { font-size: 31px; letter-spacing: -.015em; fill: var(--fg); }
+  .sub { font-size: 31px; letter-spacing: -.015em; fill: var(--muted); }
+  .value { font-size: 31px; font-weight: 600; letter-spacing: -.02em; fill: var(--fg); }
+  .head { font-size: 32px; font-weight: 600; letter-spacing: -.02em; fill: var(--fg); }
+  #ratio { position: absolute; right: 80px; top: 600px; text-align: right; }
+  #ratio b { display: block; font-size: 150px; line-height: 1; font-weight: 650; letter-spacing: -.05em; }
+  #ratio span { display: block; margin-top: 12px; font-size: 32px; letter-spacing: -.015em; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="charts" data-start="0" data-duration="8" data-width="1600" data-height="1000">
+  <h1 id="title"></h1>
+  <div id="key"></div>
+  <svg id="svg" viewBox="0 0 1600 1000" width="1600" height="1000" fill="none"><g id="back"></g><g id="marks"></g><g id="text"></g></svg>
+  <div id="edge"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/facts.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const add = (parent, tag, attrs, text = "") => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    el.textContent = text;
+    return $(parent).appendChild(el);
+  };
+  const GRAY = vars.theme === "light" ? "#B4B4BC" : "#5A5A63", TEAL = "var(--teal)", ROSE = "var(--rose)";
+  const CHART = vars.chart || "models", EXIT = 7.2;
+  const tl = gsap.timeline({ paused: true });
+
+  // A bar that grows from its axis (scaleX, so nothing is laid out again) with its value riding the end.
+  const bar = (x, y, w, h, fill, value, at, dur) => {
+    const rect = add("marks", "rect", { x, y, width: w, height: h, rx: 4, fill });
+    const label = add("text", "text", { class: "value", x: x + w + 16, y: y + h / 2 + 11 }, value);
+    tl.fromTo(rect, { scaleX: 0.02, svgOrigin: `${x} ${y}` }, { scaleX: 1, duration: dur, ease: OUT }, at);
+    tl.fromTo(rect, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: OUT }, at);
+    tl.fromTo(label, { x: -w * 0.98, opacity: 0 }, { x: 0, duration: dur, ease: OUT }, at);
+    tl.to(label, { opacity: 1, duration: 0.3, ease: OUT }, at + 0.12);
+    tl.to([rect, label], { opacity: 0, duration: 0.3, ease: OUT }, EXIT);
+    return [rect, label];
+  };
+
+  if (CHART === "models") {
+    $("title").textContent = "Test macro-F1 of every model";
+    $("key").innerHTML = `<span><i style="background:var(--teal)"></i>Improved</span><span><i style="background:${GRAY}"></i>Default</span><span><i class="dash"></i>Majority-class baseline, ${FACTS.base.f1}</span>`;
+    const X = 560, W = 850, MAX = 0.6, TOP = 206, STEP = 50, H = 34, x = (v) => X + (v / MAX) * W;
+    FACTS.models.forEach((m, i) => {
+      const y = TOP + i * STEP, name = m.name.replace(/ \((improved|default|baseline)\)$/, "");
+      add("text", "text", { class: "name", x: X - 24, y: y + H / 2 + 11, "text-anchor": "end", "font-weight": i ? 400 : 600 }, name);
+      bar(X, y, x(m.f1) - X, H, m.improved ? TEAL : GRAY, m.f1, 0.3 + i * 0.075 - i * i * 0.0016, 1.1);
+    });
+    const bx = x(FACTS.base.f1), y2 = TOP + FACTS.models.length * STEP - 10;
+    add("text", "line", { x1: bx, x2: bx, y1: TOP - 12, y2, stroke: "var(--bg)", "stroke-width": 7 });
+    add("text", "line", { x1: bx, x2: bx, y1: TOP - 12, y2, stroke: "var(--fg)", "stroke-width": 3, "stroke-dasharray": "10 8" });
+    add("back", "line", { x1: X, x2: X, y1: TOP - 12, y2, stroke: "var(--line)", "stroke-width": 2 });
+  }
+
+  if (CHART === "change") {
+    $("title").textContent = "What the improvements changed";
+    $("key").innerHTML = `<span><i class="dot" style="background:${GRAY}"></i>Default</span><span><i class="dot" style="background:var(--teal)"></i>Improved</span><span><i class="dot" style="background:var(--rose)"></i>Improved, melanoma</span>`;
+    const TOP = 322, STEP = 86, rows = [...FACTS.change].sort((a, b) => (b.f1[1] - b.f1[0]) - (a.f1[1] - a.f1[0]));
+    const panels = [["f1", "Macro-F1", 430, 430, TEAL], ["mel", "Melanoma recall", 980, 430, ROSE]], MAX = 0.75;
+    panels.forEach(([key, title, X, W, color], p) => {
+      add("text", "text", { class: "head", x: X, y: 250 }, title);
+      for (const v of [0, 0.25, 0.5, 0.75]) {
+        const x = X + (v / MAX) * W;
+        add("back", "line", { x1: x, x2: x, y1: TOP - 34, y2: TOP + 6 * STEP + 34, stroke: "var(--line)", "stroke-width": 2 });
+        add("text", "text", { class: "sub", x, y: TOP + 6 * STEP + 78, "text-anchor": "middle" }, v || "0");
+      }
+      rows.forEach((r, i) => {
+        const y = TOP + i * STEP, at = 0.45 + p * 0.5 + i * 0.07 - i * i * 0.003;
+        const [a, b] = r[key].map((v) => X + (v / MAX) * W), same = r[key][0] === r[key][1];
+        if (!p) add("text", "text", { class: "name", x: 80, y: y + 11 }, r.name);
+        const trail = add("marks", "line", { x1: a, x2: b, y1: y, y2: y, stroke: color, "stroke-width": 6, opacity: 0.45 });
+        add("marks", "circle", { cx: a, cy: y, r: 11, fill: GRAY });
+        const dot = add("marks", "circle", { cx: b, cy: y, r: 13, fill: color, stroke: "var(--bg)", "stroke-width": 3 });
+        const delta = r[key + "Change"], text = same ? "no change" : (delta > 0 ? "+" : "−") + Math.abs(delta).toFixed(4);
+        const label = add("text", "text", { class: "value", x: Math.max(a, b) + 26, y: y + 11, style: "paint-order:stroke;stroke:var(--bg);stroke-width:14px;" + (same ? "font-weight:400;fill:var(--muted)" : "") }, text);
+        if (!same) {
+          tl.fromTo(trail, { scaleX: 0.001, svgOrigin: `${a} ${y}` }, { scaleX: 1, duration: 0.95, ease: MOVE }, at);
+          tl.fromTo(dot, { x: a - b }, { x: 0, duration: 0.95, ease: MOVE }, at);
+          tl.to(trail, { scaleX: 0.001, duration: 0.55, ease: MOVE }, EXIT);
+          tl.to(dot, { x: a - b, duration: 0.55, ease: MOVE }, EXIT);
+        }
+        tl.fromTo(label, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.45, ease: OUT }, at + 0.72);
+        tl.to(label, { opacity: 0, duration: 0.25, ease: OUT }, EXIT);
+      });
+    });
+  }
+
+  if (CHART === "classes") {
+    $("title").textContent = `Images per class, ${num(FACTS.images)} in total`;
+    $("key").textContent = "Two thirds of the dataset is one benign class.";
+    const X = 560, W = 840, TOP = 226, STEP = 100, H = 62, order = [...FACTS.classes].sort((a, b) => FACTS.count[b] - FACTS.count[a]), max = FACTS.count[order[0]];
+    order.forEach((c, i) => {
+      const y = TOP + i * STEP;
+      add("text", "text", { class: "name", x: X - 24, y: y + H / 2 + 11, "text-anchor": "end" }, FACTS.names[c]);
+      bar(X, y, (FACTS.count[c] / max) * W, H, c === "mel" ? ROSE : GRAY, num(FACTS.count[c]), 0.3 + i * 0.085 - i * i * 0.004, 1.2);
+    });
+    add("back", "line", { x1: X, x2: X, y1: TOP - 14, y2: TOP + 7 * STEP - 24, stroke: "var(--line)", "stroke-width": 2 });
+    const box = html("root", `<div id="ratio"><b>${FACTS.ratio} : 1</b><span>${FACTS.names[order[0]].toLowerCase()} for every ${FACTS.names[order[6]].toLowerCase()}</span></div>`);
+    box.firstElementChild.style.color = "var(--teal)";
+    tl.fromTo(box, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: OUT }, 1.1);
+    tl.to(box, { opacity: 0, duration: 0.3, ease: OUT }, EXIT);
+  }
+
+  tl.set({}, {}, 8);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.charts = tl;
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- The pipeline film, 1600x720, 12 s loop: Figure 2 of the report, drawn as one diagram that a camera walks through.
+
+     Lower slab: the lesion-level split, the base both branches stand on.
+     Upper branch: 224 px, frozen ResNet50, features, standardize, PCA, six classifiers.
+     Lower branch: 64 px, SimpleCNN.
+     LR, SVM, RF and the CNN vote; DT, GNB and LDA are compared but not fused, so their chips stay gray.
+
+     Catalog parts (HeyGen, Apache-2.0), adapted and merged here: svg-stroke-trace (the teal line), yt-camera-move (the
+     camera), count-up (the sizes). Numbers: facts.py. The seven bars at the end are an example, and say so.
+
+     Cast: the teal line leads; each stage lights when the line reaches it; its number answers. The camera only follows. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HAM10000 pipeline</title>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1600px; height: 720px; }
+  #world { position: absolute; left: 0; top: 0; width: 2300px; height: 1035px; transform-origin: 0 0; }
+  svg { position: absolute; inset: 0; overflow: visible; }
+  .stage, .side { position: absolute; box-sizing: border-box; }
+  .box { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .box b { font-size: 36px; line-height: 1.15; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; }
+  .box span, .under { font-size: 30px; line-height: 1.25; letter-spacing: -.012em; color: var(--muted); white-space: nowrap; }
+  .box b.big { font-size: 54px; letter-spacing: -.04em; color: var(--teal); }
+  .tile { border-radius: 14px; overflow: hidden; }
+  .tile img { display: block; width: 100%; height: 100%; }
+  .under { position: absolute; text-align: center; transform: translateX(-50%); }
+  .under b { display: block; font-size: 36px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; color: var(--fg); }
+  #probt b { display: block; font-size: 36px; line-height: 1.15; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; }
+  #probt span { display: block; margin-top: 4px; font-size: 30px; line-height: 1.2; letter-spacing: -.012em; color: var(--muted); }
+  .chip { display: grid; place-items: center; font-size: 32px; font-weight: 600; letter-spacing: -.02em; border-radius: 12px; background: var(--surface); border: 2px solid var(--line); }
+  .chip i { position: absolute; inset: -2px; border-radius: 12px; border: 2px solid var(--teal); background: var(--teal); color: var(--on-accent); display: grid; place-items: center; font-style: normal; }
+  .prob { position: absolute; left: 0; height: 30px; display: flex; align-items: center; font-size: 30px; letter-spacing: -.012em; }
+  .prob em { font-style: normal; width: 84px; } .prob.mel { color: var(--rose); font-weight: 600; }
+  .prob i { display: block; height: 18px; border-radius: 4px; background: #5A5A63; transform-origin: 0 50%; } .prob.mel i { background: var(--rose); }
+  #base { left: 70px; top: 800px; width: 2160px; height: 146px; border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .part { position: absolute; top: 0; bottom: 0; box-sizing: border-box; padding: 24px 0 0 30px; border-left: 3px solid var(--bg); }
+  .part i { position: absolute; inset: 0; background: var(--teal); transform-origin: 0 50%; opacity: .16; }
+  .part u { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--teal); transform-origin: 0 50%; }
+  .part b { position: relative; display: block; font-size: 42px; line-height: 1.15; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+  .part span { position: relative; display: block; margin-top: 6px; font-size: 30px; letter-spacing: -.015em; color: var(--muted); white-space: nowrap; }
+  #basehead { left: 70px; top: 736px; font-size: 36px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; }
+  #basehead span { font-weight: 400; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="pipeline" data-start="0" data-duration="12" data-width="1600" data-height="720">
+  <div id="world" data-layout-ignore>
+    <svg viewBox="0 0 2300 1035" width="2300" height="1035" fill="none"><g id="rails" stroke="var(--line)" stroke-width="3"></g><g id="lines" stroke="var(--teal)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+
+    <div id="photo" class="side tile" style="left:70px;top:300px;width:180px;height:180px"><img src="assets/photo-1.jpg" alt=""></div>
+    <div class="under" style="left:160px;top:496px"><b>One image</b></div>
+
+    <div class="stage tile" id="a1" style="left:350px;top:130px;width:150px;height:150px"><img src="assets/photo-1.jpg" alt=""></div>
+    <div class="stage under" id="a1t" style="left:425px;top:292px"><b id="n224"></b></div>
+    <div class="stage box" id="a2" style="left:590px;top:130px;width:220px;height:150px"><b>ResNet50</b><span>frozen</span></div>
+    <div class="stage box" id="a3" style="left:900px;top:130px;width:210px;height:150px"><b class="big" id="n2048"></b><span>features</span></div>
+    <div class="stage box" id="a4" style="left:1200px;top:130px;width:216px;height:150px"><b>Standardize</b></div>
+    <div class="stage box" id="a5" style="left:1480px;top:130px;width:120px;height:150px"><b>PCA</b></div>
+    <div id="chips"></div>
+
+    <div class="stage tile" id="b1" style="left:350px;top:490px;width:150px;height:150px"><img src="assets/input-1.png" alt="" style="image-rendering:pixelated"></div>
+    <div class="stage under" id="b1t" style="left:425px;top:652px"><b id="n64"></b></div>
+    <div class="stage box" id="b2" style="left:590px;top:490px;width:520px;height:150px"><b>SimpleCNN</b><span>trained from scratch</span></div>
+
+    <div class="stage box" id="vote" style="left:1720px;top:420px;width:230px;height:170px"><b>Weighted<br>soft voting</b></div>
+    <div class="stage" id="probs" style="left:2030px;top:366px;width:220px;height:300px"></div>
+
+    <div id="basehead" class="side">Split by lesion first. <span>No lesion is in two sets.</span></div>
+    <div id="base" class="side"></div>
+  </div>
+  <div id="edge"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/facts.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const F = FACTS, NS = "http://www.w3.org/2000/svg";
+  // ---- the parts that come from data
+  const SETS = ["Train", "Validation", "Test"], parts = [], WIDE_BASE = 2160;
+  let x0 = 0;
+  for (const s of SETS) {
+    const w = (F.split[s].images / F.images) * WIDE_BASE;
+    parts.push(html("base", `<div class="part" style="left:${x0}px;width:${w}px"><i></i><u></u><b>${s}</b><span></span></div>`));
+    x0 += w;
+  }
+  const CHIPS = [["DT", 0], ["GNB", 0], ["LDA", 0], ["LR", 1], ["SVM", 1], ["RF", 1]];
+  const chips = CHIPS.map(([c, fused], i) => html("chips",
+    `<div class="stage chip" style="left:${1680 + (i % 3) * 104}px;top:${130 + Math.floor(i / 3) * 80}px;width:94px;height:70px">${c}${fused ? `<i>${c}</i>` : ""}</div>`));
+  const lit = chips.map((c) => c.querySelector("i")).filter(Boolean);
+  const top1 = Math.max(...F.example.fused);
+  const bars = F.classes.map((c, i) => html("probs",
+    `<div class="prob ${c}" style="top:${i * 40}px"><em>${c}</em><i style="width:${(F.example.fused[i] / top1) * 120}px"></i></div>`));
+  html("world", `<div class="stage" id="probt" style="left:2030px;top:214px"><b>${F.classes.length} class<br>probabilities</b><span>example</span></div>`);
+
+  // ---- svg-stroke-trace (catalog, adapted): a still rail, and a teal line drawn over it
+  const trace = (d) => {
+    for (const [g, cls] of [["rails", ""], ["lines", ""]]) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); $(g).appendChild(p); }
+    const p = $("lines").lastChild, L = p.getTotalLength();
+    p.style.strokeDasharray = `${L} ${L + 20}`;
+    return { p, L };
+  };
+  const A = [trace("M250 372H270Q300 372 300 342V235Q300 205 330 205H350"), trace("M500 205H590"), trace("M810 205H900"), trace("M1110 205H1200"), trace("M1416 205H1480"), trace("M1600 205H1680")];
+  const B = [trace("M250 408H270Q300 408 300 438V535Q300 565 330 565H350"), trace("M500 565H590")];
+  const VA = trace("M1831 280V420"), VB = trace("M1110 565H1640Q1670 565 1670 535V535Q1670 505 1700 505H1720"), END = trace("M1950 505H2012");
+
+  const tl = gsap.timeline({ paused: true });
+  const draw = ({ p, L }, at, dur, ease = MOVE) => tl.fromTo(p, { strokeDashoffset: L, opacity: 1 }, { strokeDashoffset: 0, duration: dur, ease, immediateRender: false }, at);
+
+  // ---- counters: one state, written out on every update
+  const n = { train: F.split.Train.images, validation: F.split.Validation.images, test: F.split.Test.images, a: F.resnet_px, f: F.features, b: F.cnn_px }, full = { ...n };
+  const write = () => {
+    SETS.forEach((s, i) => (parts[i].lastElementChild.textContent = `${num(n[s.toLowerCase()])} images`));
+    $("n224").textContent = `${num(n.a)} × ${num(n.a)}`; $("n2048").textContent = num(n.f); $("n64").textContent = `${num(n.b)} × ${num(n.b)}`;
+  };
+  tl.eventCallback("onUpdate", write); write();
+  const shown = { train: parts[0].lastElementChild, validation: parts[1].lastElementChild, test: parts[2].lastElementChild, a: $("n224"), f: $("n2048"), b: $("n64") };
+  const count = (k, at, dur) => {                                           // a size is blank until its stage is reached
+    tl.to(shown[k], { opacity: 0, duration: 0.3, ease: OUT }, 0.7);
+    tl.to(shown[k], { opacity: 1, duration: 0.3, ease: OUT }, at);
+    tl.to(n, { [k]: full[k], duration: dur, ease: OUT }, at);
+  };
+
+  // ---- yt-camera-move (catalog, adapted): one wrapper, framed by the point it looks at
+  const look = (cx, cy, k) => ({ x: 800 - cx * k, y: 360 - cy * k, scale: k });
+  const WIDE = look(1150, 517.5, 1600 / 2300);
+  gsap.set("#world", WIDE);
+  const cam = (to, at, dur, ease = MOVE) => tl.to("#world", { ...to, duration: dur, ease }, at);
+
+  // ---- the film
+  const stages = [...document.querySelectorAll(".stage")], DIM = 0.28;
+  const light = (sel, at) => tl.to(sel, { opacity: 1, duration: 0.45, ease: OUT }, at);
+  const all = [...A, ...B, VA, VB, END].map((t) => t.p);
+
+  // 0.7  everything steps back, except the photo and the base
+  tl.to(stages, { opacity: DIM, duration: 0.4, ease: OUT }, 0.7);
+  tl.to([...all, ...lit], { opacity: 0, duration: 0.4, ease: OUT }, 0.7);
+  tl.to(parts.flatMap((p) => [p.children[0], p.children[1]]), { opacity: 0, duration: 0.4, ease: OUT }, 0.7);
+  tl.set(n, { train: 0, validation: 0, test: 0, a: 0, f: 0, b: 0 }, 1.1);
+
+  // 1.15  the base: one split, shared by both branches
+  parts.forEach((p, i) => {
+    const at = 1.15 + [0, 0.32, 0.46][i], [fill, rule] = p.children;
+    tl.set(fill, { opacity: 0.16, scaleX: 0.001 }, at); tl.set(rule, { opacity: 1, scaleX: 0.001 }, at);
+    tl.to([fill, rule], { scaleX: 1, duration: i ? 0.5 : 0.75, ease: OUT }, at);
+    count(SETS[i].toLowerCase(), at, 0.8);
+  });
+
+  // 2.5  upper branch; the camera tracks the line
+  cam(look(655, 345, 1.3), 2.3, 1.0);
+  draw(A[0], 2.85, 0.5); light("#a1, #a1t", 3.2); count("a", 3.2, 0.7);
+  draw(A[1], 3.5, 0.3); light("#a2", 3.7);
+  draw(A[2], 4.0, 0.3); light("#a3", 4.2); count("f", 4.2, 0.9);
+  cam(look(1395, 345, 1.3), 4.45, 1.15);
+  draw(A[3], 4.75, 0.3); light("#a4", 4.95);
+  draw(A[4], 5.15, 0.25); light("#a5", 5.3);
+  draw(A[5], 5.45, 0.25);
+  chips.forEach((c, i) => light(c, 5.6 + [0, 0.05, 0.09, 0.13, 0.16, 0.18][i]));
+
+  // 6.2  lower branch
+  cam(look(628, 554, 1.36), 6.3, 1.1);
+  draw(B[0], 6.95, 0.45); light("#b1, #b1t", 7.25); count("b", 7.25, 0.6);
+  draw(B[1], 7.5, 0.3); light("#b2", 7.7);
+
+  // 8.1  both reach the vote together
+  cam(look(1752, 392, 1.26), 8.05, 1.15);
+  tl.to(lit, { opacity: 1, duration: 0.4, ease: OUT, stagger: 0.05 }, 8.6);
+  draw(VB, 8.05, 1.15); draw(VA, 8.8, 0.4);
+  light("#vote", 9.1);
+  draw(END, 9.3, 0.25); light("#probs, #probt", 9.45);
+  bars.forEach((b, i) => tl.fromTo(b.lastElementChild, { scaleX: 0.02 }, { scaleX: 1, duration: 0.7, ease: OUT, immediateRender: false }, 9.45 + [0, 0.03, 0.06, 0.08, 0.16, 0.1, 0.12][i]));
+
+  // 10.35  pull back to the whole
+  cam(WIDE, 10.35, 1.15);
+  tl.set({}, {}, 12);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.pipeline = tl;
+</script>
+</body>
+</html>

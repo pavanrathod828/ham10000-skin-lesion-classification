@@ -1,0 +1,15 @@
+/* One look for every film: near-black (or its inverse), 1 px hairlines, the system font, one accent.
+   Teal is the accent. Rose is melanoma and nothing else. */
+@font-face { font-family: "System UI"; font-weight: 100 900; src: url("fonts/system.ttf"); }
+html, body { margin: 0; }
+#root {
+  --bg: #0A0A0B; --surface: #111113; --raise: #18181B; --line: #26262B; --fg: #EDEDED; --muted: #8B8B93; --dim: #55555E;
+  --teal: #2DD4BF; --rose: #F43F5E; --on-accent: #0A0A0B;
+  position: relative; overflow: hidden; background: var(--bg); color: var(--fg);
+  font-family: "System UI", sans-serif; font-feature-settings: "tnum"; -webkit-font-smoothing: antialiased;
+}
+#root.light {
+  --bg: #FFFFFF; --surface: #F7F7F8; --raise: #EFEFF1; --line: #DEDEE3; --fg: #0A0A0B; --muted: #63636B; --dim: #A0A0A8;
+  --teal: #0D9488; --rose: #E11D48; --on-accent: #FFFFFF;
+}
+#edge { position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 20px; pointer-events: none; }

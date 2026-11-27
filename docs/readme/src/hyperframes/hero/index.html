@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- The README hero, 1200x400, 8 s loop. Rendered twice (theme = dark, light) by scripts/render_readme_media.sh.
+
+     Catalog part: per-word-rise (HeyGen, Apache-2.0), adapted: merged here, 14 px of travel, no blur, set on two lines.
+
+     Cast: the subtitle leads, word by word; the photos then give way to the seven classes. The title and the grid's
+     place on the page never move, so no frame is ever empty. The photos leave together, on purpose: they are not
+     matched to the labels that replace them, because the six are all melanomas and nevi. -->
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"dark","options":[{"value":"dark","label":"Dark"},{"value":"light","label":"Light"}]}]'>
+<head>
+<meta charset="utf-8">
+<title>HAM10000 hero</title>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1200px; height: 400px; }
+  h1 { position: absolute; left: 64px; top: 82px; margin: 0; font-weight: 650; font-size: 58px; line-height: 1.12; letter-spacing: -.032em; font-feature-settings: normal; white-space: nowrap; }
+  #subtitle { position: absolute; left: 66px; top: 236px; margin: 0; font-size: 28px; line-height: 1.36; letter-spacing: -.012em; color: var(--muted); white-space: nowrap; }
+  #subtitle span { display: inline-block; white-space: pre; }
+  #grid { position: absolute; left: 752px; top: 74px; width: 384px; height: 252px; }
+  .photo, .class { position: absolute; box-sizing: border-box; border-radius: 10px; overflow: hidden; }
+  .photo { width: 120px; height: 120px; }
+  .photo img { display: block; width: 100%; height: 100%; }
+  .photo::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 10px; opacity: .7; }
+  .class { height: 120px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; font-size: 28px; font-weight: 600; letter-spacing: -.02em; }
+  .class.mel { color: var(--rose); border-color: var(--rose); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="hero" data-start="0" data-duration="8" data-width="1200" data-height="400">
+  <h1>Skin Lesion Classification<br>on HAM10000</h1>
+  <p id="subtitle"></p>
+  <div id="grid"></div>
+  <div id="edge"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/facts.js"></script>
+<script src="assets/lesions.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  const LINES = ["Six classical models vs a CNN —", "evaluated honestly, split by lesion."];
+  $("subtitle").innerHTML = LINES.map((l) => l.split(" ").map((w) => `<span class="word">${w} </span>`).join("")).join("<br>");
+  const words = [...document.querySelectorAll(".word")];
+
+  const photos = LESIONS.map((_, i) => html("grid",
+    `<div class="photo" style="left:${(i % 3) * 132}px;top:${Math.floor(i / 3) * 132}px"><img src="assets/photo-${i}.jpg" alt=""></div>`));
+  const classes = FACTS.classes.map((c, i) => {                             // four, then three: the same rectangle
+    const row = i < 4 ? 4 : 3, k = i < 4 ? i : i - 4, w = (384 - 12 * (row - 1)) / row;
+    return html("grid", `<div class="class ${c}" style="left:${k * (w + 12)}px;top:${i < 4 ? 0 : 132}px;width:${w}px">${c}</div>`);
+  });
+
+  const tl = gsap.timeline({ paused: true });
+
+  // ---- per-word-rise (catalog, adapted)
+  let at = 0.25;
+  words.forEach((w, i) => {
+    tl.fromTo(w, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: OUT }, at);
+    at += i === words.length - 1 ? 0 : /[—,]/.test(w.textContent) ? 0.2 : 0.075;   // a breath at the punctuation
+  });
+
+  // The photos resolve into the classes, melanoma last.
+  const order = [0, 1, 2, 3, 5, 6, 4], SWAP = 3.1;
+  photos.forEach((p, i) => tl.fromTo(p, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.97, duration: 0.5, ease: OUT }, SWAP + [0, 0.05, 0.09, 0.04, 0.08, 0.12][i]));
+  order.forEach((k, i) => tl.fromTo(classes[k], { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.6, ease: OUT }, SWAP + 0.06 + [0, 0.05, 0.09, 0.12, 0.15, 0.17, 0.36][i]));
+
+  // And back, quicker than it came.
+  const BACK = 7.15;
+  tl.to(words, { opacity: 0, duration: 0.3, ease: OUT }, BACK + 0.35);
+  tl.to(classes, { opacity: 0, duration: 0.3, ease: OUT }, BACK);
+  photos.forEach((p) => tl.to(p, { opacity: 1, scale: 1, duration: 0.5, ease: OUT }, BACK + 0.04));
+  tl.set({}, {}, 8);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.hero = tl;
+</script>
+</body>
+</html>

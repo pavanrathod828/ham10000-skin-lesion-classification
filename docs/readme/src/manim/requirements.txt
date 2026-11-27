@@ -1,0 +1,2 @@
+# Render-time only: the README's algorithm explainers. The app does not need this.
+manim==0.22.1

@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- The GitHub social preview, a 1280x640 still: the hero's title, photos and classes on one card.
+     A rule keeps the class names away from the photos, so they cannot be read as captions. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HAM10000 social preview</title>
+<link rel="stylesheet" href="assets/kit.css">
+<style>
+  #root { width: 1280px; height: 640px; }
+  h1 { position: absolute; left: 80px; top: 122px; margin: 0; font-weight: 650; font-size: 55px; line-height: 1.12; letter-spacing: -.035em; white-space: nowrap; font-feature-settings: normal; }
+  #subtitle { position: absolute; left: 82px; top: 272px; margin: 0; font-size: 32px; line-height: 1.36; letter-spacing: -.015em; color: var(--muted); white-space: nowrap; }
+  .photo { position: absolute; width: 148px; height: 148px; border-radius: 12px; overflow: hidden; }
+  .photo img { display: block; width: 100%; height: 100%; }
+  #classes { position: absolute; left: 80px; right: 80px; top: 478px; padding-top: 44px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 34px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+  #classes .mel { color: var(--rose); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="poster" data-start="0" data-duration="1" data-width="1280" data-height="640">
+  <h1>Skin Lesion Classification<br>on HAM10000</h1>
+  <p id="subtitle">Six classical models vs a CNN —<br>evaluated honestly, split by lesion.</p>
+  <div id="classes"></div>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/facts.js"></script>
+<script src="assets/lesions.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+  LESIONS.forEach((_, i) => html("root", `<div class="photo" style="left:${732 + (i % 3) * 160}px;top:${92 + Math.floor(i / 3) * 160}px"><img src="assets/photo-${i}.jpg" alt=""></div>`));
+  FACTS.classes.forEach((c) => html("classes", `<span class="${c}">${c}</span>`));
+  const tl = gsap.timeline({ paused: true });
+  tl.set({}, {}, 1);
+  window.__timelines = window.__timelines || {};
+  window.__timelines.poster = tl;
+</script>
+</body>
+</html>

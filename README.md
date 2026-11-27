@@ -1,28 +1,79 @@
-# Skin Lesion Classification on HAM10000
+<div align="center">
 
-**Team:** Shreyansh Sharma, Pavan Rathod, Mobin Achakzad (CECS 456, CSULB, Fall 2026)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/hero-dark.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp">
+  <img src="docs/readme/hero-light.webp" alt="Skin Lesion Classification on HAM10000. Six classical models vs a CNN, evaluated honestly, split by lesion. Six dermoscopy photos give way to the seven classes: akiec, bcc, bkl, df, mel, nv and vasc." width="100%">
+</picture>
 
-## Summary
+<br><br>
 
-This project compares six classical classifiers trained on frozen ResNet50 features with a small CNN trained from scratch, for seven-class skin lesion classification on the 10,015 dermoscopic images of HAM10000. Many lesions were photographed more than once, so the data is split by lesion and no lesion appears in more than one of the training, validation and test sets. A weighted soft-voting fusion of logistic regression, SVM, random forest and the CNN gives the best macro-F1, 0.5757, compared with 0.5286 for the best single model, a tuned class-weighted SVM.
+<!-- facts:pitch -->
+Six classical classifiers on frozen ResNet50 features against a small CNN, on 10,015 dermoscopic images, with no lesion in two sets.
+<!-- /facts:pitch -->
 
-The full report is in [FinalProject.pdf](FinalProject.pdf), and the code is in [FinalProject.ipynb](FinalProject.ipynb).
+[![Python 3.15](https://img.shields.io/badge/Python-3.15-52525b?style=flat-square&labelColor=27272a)](https://www.python.org)
+[![PyTorch 2.15](https://img.shields.io/badge/PyTorch-2.15-52525b?style=flat-square&labelColor=27272a)](https://pytorch.org)
+[![scikit-learn 1.10](https://img.shields.io/badge/scikit--learn-1.10-52525b?style=flat-square&labelColor=27272a)](https://scikit-learn.org)
+[![Dataset: HAM10000](https://img.shields.io/badge/dataset-HAM10000-52525b?style=flat-square&labelColor=27272a)](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000)
+[![Dataset license: CC BY-NC 4.0](https://img.shields.io/badge/dataset_license-CC_BY--NC_4.0-52525b?style=flat-square&labelColor=27272a)](https://creativecommons.org/licenses/by-nc/4.0/)
 
-## Results
+CECS 456 · CSULB · Fall 2026
 
-Results on the held-out test set (1,431 images from 1,067 lesions):
+[Report](FinalProject.pdf) &nbsp;·&nbsp; [Notebook](FinalProject.ipynb) &nbsp;·&nbsp; [Reproduce](#reproduce)
 
-| Model | Macro-F1 | Balanced accuracy | Accuracy | Melanoma recall |
+</div>
+
+> [!WARNING]
+> Academic benchmark only — not a diagnostic tool.
+
+<!-- facts:headline -->
+| | Macro-F1 | Balanced accuracy | ROC-AUC | Melanoma recall |
 |---|---|---|---|---|
-| **Weighted soft-vote fusion** | **0.5757** | 0.5577 | 0.7575 | 0.4528 |
-| SVM (RBF), improved (best single model) | 0.5286 | 0.4837 | 0.7617 | 0.4277 |
-| Majority-class baseline | 0.1146 | 0.1429 | 0.6695 | 0.0000 |
+| **Weighted soft-vote fusion** | **0.5757** | **0.5577** | **0.9259** | **0.4528** |
+| Best single model, SVM (RBF) | 0.5286 | 0.4837 | 0.8511 | 0.4277 |
+| Always predicting nevus | 0.1146 | 0.1429 | 0.5000 | 0.0000 |
 
-About two thirds of the images are melanocytic nevi, so always predicting that class already reaches 0.6695 accuracy. Macro-F1 and balanced accuracy are therefore the primary metrics. All 16 configurations are in [results/model_comparison.csv](results/model_comparison.csv).
+<sub>Held-out test set: 1,431 images of 1,067 lesions.</sub>
+<!-- /facts:headline -->
 
-![Test macro-F1 of every model](figures/macro_f1_bar.png)
+## How it works
 
-These models are an academic benchmark, not a diagnostic tool.
+<!-- facts:how -->
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/pipeline.webp">
+  <img src="docs/readme/pipeline.webp" alt="The pipeline. Images are first split by lesion into 7,153 for training, 1,431 for validation and 1,431 for testing. One branch resizes each image to 224 by 224, extracts 2,048 features with a frozen ResNet50, standardizes them, applies PCA and trains six classifiers: LR, SVM, DT, GNB, RF and LDA. The other resizes to 64 by 64 and trains SimpleCNN. LR, SVM, RF and the CNN feed a weighted soft vote that gives 7 class probabilities." width="100%">
+</picture>
+
+All six classifiers are compared; LR, SVM and RF join the CNN in the vote.
+
+### Why split by lesion
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/split_by_lesion.webp">
+  <img src="docs/readme/split_by_lesion.webp" alt="Three photos of one lesion. Split by image, two land in the training set and one in the test set, so the lesion is in both. Split by lesion, all three stay in the training set. HAM10000 has 10,015 images of 7,470 lesions, 1,956 of them photographed more than once." width="100%">
+</picture>
+
+Near-identical photos in both sets would make the test score look better than it is.
+
+### The accuracy trap
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/accuracy_trap.webp">
+  <img src="docs/readme/accuracy_trap.webp" alt="One dot for each of the 1,431 test images: 958 are nevi and 159 are melanomas. A model that always answers nevus gets accuracy 0.6695, macro-F1 0.1146 and melanoma recall 0.0000." width="100%">
+</picture>
+
+Always answering nevus looks accurate and finds no melanoma, so macro-F1 and balanced accuracy are the main metrics.
+
+### Weighted soft voting
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/soft_voting.webp">
+  <img src="docs/readme/soft_voting.webp" alt="Probability bars from four models shrink by their weights, LR 0.2530, SVM 0.2866, RF 0.2270 and CNN 0.2335, then stack into one fusion chart. The tallest bar, melanoma in this made-up example, is the prediction." width="100%">
+</picture>
+
+Each model's vote counts in proportion to its validation macro-F1. The weights are real; the probabilities are an example.
+<!-- /facts:how -->
 
 ## Data pipeline and lesion-level split
 
@@ -38,31 +89,83 @@ The fusion combines the improved LR, SVM (Platt-calibrated), RF and CNN by weigh
 
 Grad-CAM on the improved CNN (six test images) is mixed. In three the heat lies on the lesion; in the other three it lies on the surrounding skin, the image border and the dermatoscope's dark vignette. The network therefore uses outline, contrast and framing cues, a correct prediction does not prove it looked at the right region, and six examples support no general conclusions.
 
-## How to reproduce
+## Results
 
-The recorded run used this environment (Appendix A of the report):
+<!-- facts:results -->
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/chart-models-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/chart-models-dark.webp">
+  <img src="docs/readme/chart-models-light.webp" alt="Test macro-F1 of 15 model configurations, sorted: Weighted soft-vote fusion 0.5757, SVM (RBF) (improved) 0.5286, LDA (default) 0.5211, Logistic Regression (default) 0.4970, LDA (improved) 0.4907, SimpleCNN (baseline) 0.4823, SimpleCNN (improved) 0.4638, Logistic Regression (improved) 0.4560, SVM (RBF) (default) 0.4477, Random Forest (improved) 0.4193, Gaussian NB (default) 0.4044, Gaussian NB (improved) 0.4044, Decision Tree (default) 0.2716, Decision Tree (improved) 0.2638 and Random Forest (default) 0.1614. The majority-class baseline is at 0.1146." width="100%">
+</picture>
 
-- Python 3.15
-- PyTorch 2.15 with torchvision 0.29 (Apple MPS GPU)
-- scikit-learn 1.10
-- pandas 3.1
-- seaborn 0.13
-- kagglehub
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/chart-change-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/chart-change-dark.webp">
+  <img src="docs/readme/chart-change-light.webp" alt="Change from the default to the improved version of each model. Macro-F1: SimpleCNN -0.0186, Logistic Regression -0.0410, SVM (RBF) +0.0809, Decision Tree -0.0079, Gaussian NB +0.0000, Random Forest +0.2579 and LDA -0.0304. Melanoma recall: SimpleCNN +0.3585, Logistic Regression +0.1195, SVM (RBF) +0.1258, Decision Tree +0.0189, Gaussian NB +0.0000, Random Forest +0.3396 and LDA -0.0692." width="100%">
+</picture>
 
-1. Install the packages, plus Jupyter to run the notebook:
+Class weighting and tuning helped the random forest and the SVM most. For the CNN and logistic regression, macro-F1 fell while melanoma recall rose, from 0.3396 to 0.6981 for the CNN.
 
-   ```bash
-   pip install torch torchvision scikit-learn pandas seaborn kagglehub jupyter
-   ```
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/chart-classes-dark.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/chart-classes-dark.webp">
+  <img src="docs/readme/chart-classes-light.webp" alt="Images per class: melanocytic nevi 6,705, melanoma 1,113, benign keratosis-like lesions 1,099, basal cell carcinoma 514, actinic keratoses 327, vascular lesions 142 and dermatofibroma 115. That is 58.3 melanocytic nevi for every dermatofibroma." width="100%">
+</picture>
 
-2. Open `FinalProject.ipynb` and run it from top to bottom.
+### Hardest classes
 
-The notebook downloads the dataset (`kmader/skin-cancer-mnist-ham10000`) through kagglehub if it is not already cached. The first run also decodes the images and extracts the ResNet50 features, and stores both next to the dataset. With those caches in place, the recorded run took about 3 minutes on an Apple-silicon Mac.
+Averaged over every trained model, recall is lowest for dermatofibroma (`df`, 0.2078), actinic keratoses (`akiec`, 0.3130) and melanoma (`mel`, 0.3379). The first two are rare, with 82 and 234 training images, while melanoma has 795 but looks much like nevi and benign keratoses.
 
-The random seed is 42 throughout. The run regenerates every figure in `figures/` and every table in `results/`.
+Every score is in [results/model_comparison.csv](results/model_comparison.csv). Static charts: models ([dark](docs/readme/still/chart-models-dark.png), [light](docs/readme/still/chart-models-light.png)) · changes ([dark](docs/readme/still/chart-change-dark.png), [light](docs/readme/still/chart-change-light.png)) · classes ([dark](docs/readme/still/chart-classes-dark.png), [light](docs/readme/still/chart-classes-light.png)).
+<!-- /facts:results -->
 
-## Dataset
+## Where the CNN looks
 
-The dataset is HAM10000, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). It is not included in this repository.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/still/gradcam.webp">
+  <img src="docs/readme/gradcam.webp" alt="Six test images wipe one by one from the photo to its Grad-CAM heat map. In three of them, two nevi and a melanoma that were all classified correctly, most of the heat is on the skin, the image border or the dark vignette. In the other three it is on the lesion." width="100%">
+</picture>
 
-P. Tschandl, C. Rosendahl and H. Kittler, "The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions," *Scientific Data*, vol. 5, art. 180161, 2018.
+In 3 of 6 test images, most of the heat sits on the surrounding skin, the image border and the vignette, not the lesion. All three were classified correctly, so a right answer does not prove the model looked in the right place. Six images are too few for a general conclusion.
+
+## Limitations and ethics
+
+<!-- facts:limits -->
+- **Skin tone.** The images come from two sites, in Austria and Australia, and most patients are light-skinned. Performance on darker skin is unknown and likely lower.
+- **Missed melanomas.** The fusion finds only 0.4528 of melanomas. The improved CNN reaches 0.6981, but only by giving up recall on nevi.
+- **No clinical validation.** One curated dataset and one fixed split, with no external validation, calibration study or clinical trial.
+- **Privacy.** HAM10000 is de-identified, but real use of skin images with age, sex and body site would need consent and secure handling.
+<!-- /facts:limits -->
+
+## Reproduce
+
+Recorded with Python 3.15, PyTorch 2.15 with torchvision 0.29 (Apple MPS GPU), scikit-learn 1.10, pandas 3.1 and seaborn 0.13.
+
+```bash
+git clone https://github.com/pavanrathod828/ham10000-skin-lesion-classification.git
+cd ham10000-skin-lesion-classification
+pip install torch torchvision scikit-learn pandas seaborn kagglehub jupyter
+jupyter notebook FinalProject.ipynb
+```
+
+Run the notebook from top to bottom. It downloads the dataset through kagglehub (`kmader/skin-cancer-mnist-ham10000`) if it is not cached, and the first run also decodes the images and extracts the ResNet50 features. The seed is 42 throughout, and the run regenerates every file in [figures/](figures) and [results/](results).
+
+## Team
+
+| | Name | GitHub |
+|---|---|---|
+| <img src="https://github.com/shrey1110-dotcom.png?size=96" width="48" height="48" alt=""> | Shreyansh Sharma | [@shrey1110-dotcom](https://github.com/shrey1110-dotcom) |
+| <img src="https://github.com/pavanrathod828.png?size=96" width="48" height="48" alt=""> | Pavan Rathod | [@pavanrathod828](https://github.com/pavanrathod828) |
+| <img src="https://github.com/Mobbbin.png?size=96" width="48" height="48" alt=""> | Mobin Achakzad | [@Mobbbin](https://github.com/Mobbbin) |
+
+## Credits
+
+**Dataset and photos.** P. Tschandl, C. Rosendahl and H. Kittler, "The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions," *Scientific Data*, vol. 5, art. 180161, 2018, [doi:10.1038/sdata.2018.161](https://doi.org/10.1038/sdata.2018.161). Licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The dataset is not included here. The animations show six of its photos, cropped and resized, some with a heat map on top.
+
+**Models.** ResNet50 by [He et al., 2016](https://arxiv.org/abs/1512.03385) · [scikit-learn](https://scikit-learn.org) · [PyTorch](https://pytorch.org)
+
+**Animations.** Rendered by [one script](scripts/render_readme_media.sh) from [these sources](docs/readme/src): [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) · [Manim Community](https://www.manim.community) (MIT) · [Emil Kowalski's skills](https://github.com/emilkowalski/skills) (MIT) · [GSAP](https://gsap.com) ([standard no-charge license](https://gsap.com/standard-license))
+
+## AI use
+
+Claude (Anthropic), through Claude Code, helped the team understand and debug the code, wrote most of the notebook revisions, drafted the report and built this README's animations; the team chose the project, reviewed and ran the code, checked every reported number and takes responsibility for the work (report, Appendix A).
