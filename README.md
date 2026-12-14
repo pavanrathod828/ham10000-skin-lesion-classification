@@ -32,7 +32,12 @@ Each JPEG is decoded once and resized with bilinear interpolation to 64 × 64 fo
 
 ## CNN, Grad-CAM and fusion
 
-Section coming from teammate
+SimpleCNN is a three-block network (Conv2d 3×3, ReLU, MaxPool, BatchNorm) trained from scratch on 64 × 64 images. The improved version uses an inverse-frequency weighted cross-entropy loss and random flips and rotations up to ±15°, and keeps the best epoch by validation macro-F1 (epoch 11 of 15). Weighting trades precision for recall: macro-F1 fell from 0.4823 to 0.4638, while balanced accuracy rose from 0.4326 to 0.5635 and melanoma recall from 0.3396 to 0.6981.
+
+The fusion combines the improved LR, SVM (Platt-calibrated), RF and CNN by weighted soft voting (Algorithm 1). Each model's weight is its validation macro-F1, normalized to sum to 1, and the prediction is the argmax of the weighted class probabilities. The weights were nearly uniform (0.2270 to 0.2866). On the test set it is the best model overall: macro-F1 0.5757, balanced accuracy 0.5577, accuracy 0.7575, macro ROC-AUC 0.9259 and melanoma recall 0.4528, which is 0.0471 macro-F1 above the best single model (SVM, 0.5286).
+
+Grad-CAM on the improved CNN (six test images) is mixed. In three the heat lies on the lesion; in the other three it lies on the surrounding skin, the image border and the dermatoscope's dark vignette. The network therefore uses outline, contrast and framing cues, a correct prediction does not prove it looked at the right region, and six examples support no general conclusions.
+
 ## How to reproduce
 
 The recorded run used this environment (Appendix A of the report):
