@@ -26,12 +26,13 @@ These models are an academic benchmark, not a diagnostic tool.
 
 ## Data pipeline and lesion-level split
 
-Section coming from teammate
+HAM10000 contains 10,015 dermoscopic images representing 7,470 distinct lesions across seven diagnostic classes. The dataset is strongly imbalanced: melanocytic nevi (`nv`) make up 66.9% of images. Multiple photographs can show the same lesion, so splitting individual images could place near-identical views in both training and evaluation data and inflate performance. We therefore split on `lesion_id` with `StratifiedGroupKFold` (seed 42), keeping each lesion in exactly one set while preserving class proportions as closely as possible. One fold from a seven-fold split is held out for testing; one fold from a six-fold split of the remaining data is used for validation. Table 1 reports 7,153 training images from 5,336 lesions, 1,431 validation images from 1,067 lesions, and 1,431 test images from 1,067 lesions. Per-class image counts (train / validation / test) are: akiec 234 / 47 / 46; bcc 366 / 74 / 74; bkl 785 / 157 / 157; df 82 / 16 / 17; mel 795 / 159 / 159; nv 4,789 / 958 / 958; and vasc 102 / 20 / 20.
+
+Each JPEG is decoded once and resized with bilinear interpolation to 64 × 64 for the CNN and 224 × 224 for ResNet50. Resized images are cached as `uint8` arrays in `.npz` files. The CNN inputs use ImageNet mean and standard-deviation normalization. The frozen, ImageNet-pretrained ResNet50 receives 224 × 224 images with standard ImageNet normalization and produces 2,048-dimensional feature vectors. Those embeddings are cached too; the cache key includes image size, normalization, weights, and the exact split, preventing reuse across different splits.
 
 ## CNN, Grad-CAM and fusion
 
 Section coming from teammate
-
 ## How to reproduce
 
 The recorded run used this environment (Appendix A of the report):
